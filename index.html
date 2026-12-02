@@ -220,6 +220,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
 .letreiro h1 .titulo-txt{display:block;margin-right:-.2em}
 .letreiro h1 .local{font-family:var(--f-texto);line-height:1.7}
 .letreiro .fio{width:56px;height:1px;background:rgba(255,255,255,.55)}
+/* Selo da prorrogação: metade cheia (Prorrogada), metade só com o fio (período) */
+.selo{display:inline-flex;align-items:stretch;margin-top:6px;border:1px solid rgba(255,255,255,.7);font-size:.78rem;font-weight:500;letter-spacing:.26em;text-transform:uppercase;line-height:1;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.selo span{display:flex;align-items:center;padding:.95em 1.3em .95em 1.56em}
+.selo .selo-tag{background:var(--branco);color:var(--tinta)}
+.selo .selo-per{background:rgba(20,17,14,.18)}
 .letreiro p.frase{font-size:clamp(1rem,1.4vw,1.15rem);font-weight:400;letter-spacing:.02em;max-width:30em;opacity:.92}
 @media (max-width:860px){
   .trio{grid-template-columns:1fr;height:auto}
@@ -227,6 +232,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
   .trio .t1,.trio .t3{display:none}
   .letreiro{padding-bottom:110px}
   .letreiro .local{font-size:.68rem;letter-spacing:.18em}
+  .selo{font-size:.64rem;letter-spacing:.16em}
+  .selo span{padding:.9em .95em .9em 1.11em}
 }
 
 /* Busca de datas */
@@ -503,8 +510,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
   </div>
   <div class="letreiro">
     <h1 id="titulo"><span class="local" data-in="0">São Miguel dos Milagres · Alagoas</span> <span class="titulo-txt" data-split>Green Friday</span></h1>
-    <span class="fio" aria-hidden="true" data-in="5"></span>
-    <p class="frase" data-in="6">Nosso refúgio na Mata Atlântica, a 900 m da Praia do Riacho. Prorrogamos a Green Friday: para hospedagens em 2027, condições especiais a quem reserva direto com a gente.</p>
+    <p class="selo" data-in="5"><span class="selo-tag">Prorrogada</span><span class="selo-per">Hospedagens em 2027</span></p>
+    <p class="frase" data-in="6">Nosso refúgio na Mata Atlântica, a 900 m da Praia do Riacho. Condições especiais para quem reserva direto com a gente.</p>
   </div>
 </section>
 
