@@ -238,7 +238,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
 
 /* Busca de datas */
 .busca-faixa{position:relative;z-index:3;margin-top:-58px}
-.busca{background:var(--branco);box-shadow:0 30px 60px -32px rgba(30,27,24,.45);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+.busca{background:var(--branco);box-shadow:0 30px 60px -32px rgba(30,27,24,.45);display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
 .campo{position:relative;display:grid;gap:6px;align-content:center;padding:18px 28px;min-width:0;cursor:pointer;transition:background .25s}
 .campo+.campo::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:1px;background:var(--linha)}
 .campo::after{content:"";position:absolute;right:28px;top:50%;margin-top:4px;width:6px;height:6px;border-right:1px solid var(--marrom);border-bottom:1px solid var(--marrom);transform:rotate(45deg)}
@@ -246,6 +246,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
 .campo:has(:focus-visible){outline:2px solid var(--marrom);outline-offset:-2px}
 .campo label{font-size:.64rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--marrom);cursor:pointer}
 .campo .valor{font-family:var(--f-titulo);font-size:1.2rem;line-height:1.3;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:20px}
+.campo .valor.vazio{color:var(--cinza)}
 .campo input,.campo select{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;appearance:none;-webkit-appearance:none;font-size:16px}
 @media (hover:hover) and (pointer:fine){.campo input[type=date]{pointer-events:none}}
 .busca .btn{min-height:100%;padding:0 2.8em;border:0}
@@ -257,7 +258,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
   .busca{grid-template-columns:1fr 1fr}
   .campo{padding:16px 20px}
   .campo::after{right:20px}
-  .campo-hosp{grid-column:1/-1;border-top:1px solid var(--linha)}
+  .campo-hosp,.campo-marcada{border-top:1px solid var(--linha)}
   .campo-hosp::before{display:none}
   .busca .btn{grid-column:1/-1;min-height:56px}
   .resumo{padding:12px 20px}
@@ -538,6 +539,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
           <option value="4">4 adultos</option>
         </select>
       </div>
+      <div class="campo campo-marcada" data-alvo="marcada">
+        <label for="marcada">Data marcada?</label>
+        <span class="valor vazio" id="v-marcada" aria-hidden="true">Selecione</span>
+        <select id="marcada" name="marcada">
+          <option value="" selected disabled>Selecione</option>
+          <option value="sim">Sim, já tenho</option>
+          <option value="nao">Ainda não</option>
+        </select>
+      </div>
       <a class="btn js-wa" href="https://wa.me/5582993179086" data-datas="1" target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
       <p class="resumo" id="resumo" aria-live="polite" hidden>
         <span class="aviso" id="aviso">Ajustamos a partida para 3 noites, o mínimo para as condições da Green Friday.</span>
@@ -806,6 +816,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
   var inEl = document.getElementById("checkin");
   var outEl = document.getElementById("checkout");
   var adEl = document.getElementById("adultos");
+  var marcEl = document.getElementById("marcada");
   var resumoEl = document.getElementById("resumo");
   var avisoEl = document.getElementById("aviso");
   var barraInfo = document.getElementById("barra-info");
@@ -846,16 +857,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.f
     document.getElementById("v-checkin").textContent = curto(inEl.value);
     document.getElementById("v-checkout").textContent = curto(outEl.value);
     document.getElementById("v-adultos").textContent = adEl.options[adEl.selectedIndex].text;
+    var vMarc = document.getElementById("v-marcada");
+    vMarc.textContent = marcEl.options[marcEl.selectedIndex].text;
+    vMarc.classList.toggle("vazio", !marcEl.value);
 
     barraInfo.textContent = txt;
-    var datas = " Check-in " + br(inEl.value) + ", check-out " + br(outEl.value) + " (" + n + " noites), " + ad + (ad === "1" ? " adulto." : " adultos.");
+    var pessoas = ad + (ad === "1" ? " adulto." : " adultos.");
+    var datas = " Check-in " + br(inEl.value) + ", check-out " + br(outEl.value) + " (" + n + " noites), " + pessoas;
+    // Quem ainda não tem data marcada: as datas vão como referência, não como pedido fechado
+    if (marcEl.value === "sim") datas += " Já tenho a data da viagem marcada.";
+    if (marcEl.value === "nao") datas = " Ainda não tenho a data da viagem marcada. Pensando em algo perto de " + br(inEl.value) + " a " + br(outEl.value) + " (" + n + " noites), " + pessoas;
     document.querySelectorAll(".js-wa").forEach(function(a){
       var msg = a.getAttribute("data-msg") || BASE;
       if (a.hasAttribute("data-datas")) msg += datas;
       a.href = "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(msg);
     });
   }
-  [inEl, outEl, adEl].forEach(function(el){ el.addEventListener("change", atualiza); });
+  [inEl, outEl, adEl, marcEl].forEach(function(el){ el.addEventListener("change", atualiza); });
   document.getElementById("busca").addEventListener("submit", function(e){ e.preventDefault(); });
 
   // Clicar em qualquer ponto do campo abre o calendário / a lista
